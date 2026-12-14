@@ -9,9 +9,7 @@ jobs:
       - name: routes
         run: |
           UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-          probe(){ local n=$1; local u=$2; local c; c=$(curl -sS -m 20 -A "$UA" -k -o "/tmp/$n.out" -w '%{http_code} %{size_download} %{content_type}' "$u" 2>/tmp/$n.err); local rc=$?; printf "%-14s %s rc=%s %s\n" "$n" "$c" "$rc" "$(head -c 80 /tmp/$n.err|tr '\n' ' ')"; }
-          for p in 3k4B 3k4b 3K4B 3k4c aB3x 1111 ; do probe "R_$p" "https://www.kics.go.kr/$p"; done
-          echo "--- sha256 ---"; sha256sum /tmp/R_*.out 2>/dev/null; ls -l /tmp/R_*.out
+          probe(){ local n=$1; local u=$2; local c; c=$(curl -sSL --retry 1 --retry-all-errors -m 25 -A "$UA" -k -o "/tmp/$n.out" -w '%{http_code} %{size_download} %{content_type} url=%{url_effective}' "$u" 2>/tmp/$n.err); local rc=$?; printf "%-14s %s rc=%s %s\n" "$n" "$c" "$rc" "$(head -c 60 /tmp/$n.err|tr '\n' ' ')"; }
           probe ROOT https://www.kics.go.kr/
           probe ROBOTS https://www.kics.go.kr/robots.txt
           probe ADMINTOKEN https://www.kics.go.kr/pub-api/admin-token
@@ -19,7 +17,6 @@ jobs:
           probe UIENV https://www.kics.go.kr/pub-api/UiEnviromentsInfo
           probe SRVTIME "https://www.kics.go.kr/websquare/serverTime.wq?pattern=yyyyMMddHHmmssSSS"
           probe TKINIT "https://www.kics.go.kr/transkeyServlet?op=getInitTime"
-          probe TKHASH "https://www.kics.go.kr/transkeyServlet?op=getKeyboardHash"
           probe TKTOKEN "https://www.kics.go.kr/transkeyServlet?op=getToken"
           probe GITHEAD https://www.kics.go.kr/.git/HEAD
           probe WEBINF https://www.kics.go.kr/WEB-INF/web.xml
@@ -27,6 +24,7 @@ jobs:
           probe MENUITEM "https://www.kics.go.kr/portal/site/public2012/menuitem.8edb4a3446374da7119c3981ec2007a0?ReturnURL=//example.com"
           probe DEBUGMODE "https://www.kics.go.kr/3k4B?debugMode=true"
           probe PORTAL "https://www.kics.go.kr/portal/"
-          echo "--- headers ---"
-          curl -sS -m 20 -A "$UA" -k -D - -o /dev/null https://www.kics.go.kr/ || echo HDRFAIL
-          echo "--- done ---"
+          probe ADCHK https://www.kics.go.kr/adchk
+          probe INSPO3K4B https://inscpo.kr/3k4B
+          echo "--- hdr ---"; curl -sS -m 25 -A "$UA" -k -D - -o /dev/null https://www.kics.go.kr/ || echo HDRFAIL
+          echo "--- body404 ---"; cat /tmp/R_3k4B.out; echo; echo "--- ROOT head 40 ---"; head -c 900 /tmp/ROOT.out; echo; echo "--- done ---"
