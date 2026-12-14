@@ -9,7 +9,7 @@ jobs:
       - name: routes
         run: |
           UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-          probe(){ local n=$1; local u=$2; local c; c=$(curl -sSL --retry 1 --retry-all-errors -m 25 -A "$UA" -k -o "/tmp/$n.out" -w '%{http_code} %{size_download} %{content_type} url=%{url_effective}' "$u" 2>/tmp/$n.err); local rc=$?; printf "%-14s %s rc=%s %s\n" "$n" "$c" "$rc" "$(head -c 60 /tmp/$n.err|tr '\n' ' ')"; }
+          probe(){ local n=$1; local u=$2; local c rc; c=$(curl -sSL --max-redirs 3 --retry 2 --retry-all-errors --retry-delay 1 -m 25 -A "$UA" -k -o "/tmp/$n.out" -w '%{http_code} %{size_download} %{content_type} url=%{url_effective}' "$u" 2>/tmp/$n.err); rc=$?; printf "%-14s %s rc=%s %s\n" "$n" "$c" "$rc" "$(head -c 70 /tmp/$n.err|tr '\n' ' ')"; }
           probe ROOT https://www.kics.go.kr/
           probe ROBOTS https://www.kics.go.kr/robots.txt
           probe ADMINTOKEN https://www.kics.go.kr/pub-api/admin-token
@@ -27,4 +27,4 @@ jobs:
           probe ADCHK https://www.kics.go.kr/adchk
           probe INSPO3K4B https://inscpo.kr/3k4B
           echo "--- hdr ---"; curl -sS -m 25 -A "$UA" -k -D - -o /dev/null https://www.kics.go.kr/ || echo HDRFAIL
-          echo "--- body404 ---"; cat /tmp/R_3k4B.out; echo; echo "--- ROOT head 40 ---"; head -c 900 /tmp/ROOT.out; echo; echo "--- done ---"
+          echo "--- body404 ---"; cat /tmp/R_3k4B.out 2>/dev/null; echo; echo "--- ROOT head ---"; head -c 800 /tmp/ROOT.out 2>/dev/null; echo; echo "--- done ---"
