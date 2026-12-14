@@ -1,0 +1,11 @@
+name: probe3
+on:
+  workflow_dispatch:
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: pass1
+        run: echo "hello from probe3 $(date -u)"
