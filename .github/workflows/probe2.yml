@@ -9,9 +9,9 @@ jobs:
       - name: routes
         run: |
           UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-          probe(){ printf "%s\t" "$1"; curl -sS -m 20 -A "$UA" -k -o "/tmp/o" -w '%{http_code} %{size_download} %{content_type} %{time_total}\n' "$2" 2>/dev/null || echo "FAIL"; }
-          for p in /3k4B /3k4b /3K4B /3k4c /aB3x /1111 ; do printf "ROUTE %s\t" "$p"; curl -sS -m 20 -A "$UA" -k -o "/tmp/r_$p" -w '%{http_code} %{size_download}\n' "https://www.kics.go.kr$p" ; done
-          echo "--- sha256 ---"; sha256sum /tmp/r_* 2>/dev/null
+          probe(){ local n=$1; local u=$2; local c; c=$(curl -sS -m 20 -A "$UA" -k -o "/tmp/$n.out" -w '%{http_code} %{size_download} %{content_type}' "$u" 2>/tmp/$n.err); local rc=$?; printf "%-14s %s rc=%s %s\n" "$n" "$c" "$rc" "$(head -c 80 /tmp/$n.err|tr '\n' ' ')"; }
+          for p in 3k4B 3k4b 3K4B 3k4c aB3x 1111 ; do probe "R_$p" "https://www.kics.go.kr/$p"; done
+          echo "--- sha256 ---"; sha256sum /tmp/R_*.out 2>/dev/null; ls -l /tmp/R_*.out
           probe ROOT https://www.kics.go.kr/
           probe ROBOTS https://www.kics.go.kr/robots.txt
           probe ADMINTOKEN https://www.kics.go.kr/pub-api/admin-token
@@ -26,6 +26,7 @@ jobs:
           probe USERINFO https://www.kics.go.kr/api/pp/mbr/mbra/ppaa010/checkUserInfo
           probe MENUITEM "https://www.kics.go.kr/portal/site/public2012/menuitem.8edb4a3446374da7119c3981ec2007a0?ReturnURL=//example.com"
           probe DEBUGMODE "https://www.kics.go.kr/3k4B?debugMode=true"
+          probe PORTAL "https://www.kics.go.kr/portal/"
           echo "--- headers ---"
-          curl -sS -m 20 -A "$UA" -k -D - -o /dev/null https://www.kics.go.kr/3k4B
+          curl -sS -m 20 -A "$UA" -k -D - -o /dev/null https://www.kics.go.kr/ || echo HDRFAIL
           echo "--- done ---"
