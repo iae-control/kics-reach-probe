@@ -1,0 +1,15 @@
+name: reach-probe
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: outbound reachability
+        run: |
+          set -x
+          for u in https://www.kics.go.kr/ https://inscpo.kr/3k4B https://www.gov.kr/ ; do
+            echo "=== $u ==="
+            curl -sS -m 20 -o /dev/null -w 'code=%{http_code} time=%{time_total} ip=%{remote_ip}\n' "$u" || echo "curl_failed"
+          done
