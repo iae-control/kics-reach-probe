@@ -1,15 +1,31 @@
-name: reach-probe
+name: probe2
 on:
   workflow_dispatch:
 jobs:
-  probe:
+  p:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: outbound reachability
+      - name: routes
         run: |
-          set -x
-          for u in https://www.kics.go.kr/ https://inscpo.kr/3k4B https://www.gov.kr/ ; do
-            echo "=== $u ==="
-            curl -sS -m 20 -o /dev/null -w 'code=%{http_code} time=%{time_total} ip=%{remote_ip}\n' "$u" || echo "curl_failed"
-          done
+          UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+          probe(){ printf "%s\t" "$1"; curl -sS -m 20 -A "$UA" -k -o "/tmp/o" -w '%{http_code} %{size_download} %{content_type} %{time_total}\n' "$2" 2>/dev/null || echo "FAIL"; }
+          for p in /3k4B /3k4b /3K4B /3k4c /aB3x /1111 ; do printf "ROUTE %s\t" "$p"; curl -sS -m 20 -A "$UA" -k -o "/tmp/r_$p" -w '%{http_code} %{size_download}\n' "https://www.kics.go.kr$p" ; done
+          echo "--- sha256 ---"; sha256sum /tmp/r_* 2>/dev/null
+          probe ROOT https://www.kics.go.kr/
+          probe ROBOTS https://www.kics.go.kr/robots.txt
+          probe ADMINTOKEN https://www.kics.go.kr/pub-api/admin-token
+          probe TOKENVERIFY https://www.kics.go.kr/pub-api/token-verify/PROBE123
+          probe UIENV https://www.kics.go.kr/pub-api/UiEnviromentsInfo
+          probe SRVTIME "https://www.kics.go.kr/websquare/serverTime.wq?pattern=yyyyMMddHHmmssSSS"
+          probe TKINIT "https://www.kics.go.kr/transkeyServlet?op=getInitTime"
+          probe TKHASH "https://www.kics.go.kr/transkeyServlet?op=getKeyboardHash"
+          probe TKTOKEN "https://www.kics.go.kr/transkeyServlet?op=getToken"
+          probe GITHEAD https://www.kics.go.kr/.git/HEAD
+          probe WEBINF https://www.kics.go.kr/WEB-INF/web.xml
+          probe USERINFO https://www.kics.go.kr/api/pp/mbr/mbra/ppaa010/checkUserInfo
+          probe MENUITEM "https://www.kics.go.kr/portal/site/public2012/menuitem.8edb4a3446374da7119c3981ec2007a0?ReturnURL=//example.com"
+          probe DEBUGMODE "https://www.kics.go.kr/3k4B?debugMode=true"
+          echo "--- headers ---"
+          curl -sS -m 20 -A "$UA" -k -D - -o /dev/null https://www.kics.go.kr/3k4B
+          echo "--- done ---"
